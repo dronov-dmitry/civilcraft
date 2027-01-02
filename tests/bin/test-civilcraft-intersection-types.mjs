@@ -15,6 +15,10 @@ registerHooks({ resolve(spec, ctx, next) { const m = manifest.imports?.[spec]; r
 const imp = (f) => import(pathToFileURL(path.join(APP, f)).href), AD = 'addons/intersections/';
 (await imp('i18n.js')).init({ strings: read('lang/en.json') });
 const { Project } = await imp('project.js'), IC = await imp('intersection-corridor.js'), { makeCivilApi } = await imp('addons/civilcraft-api.js');
+if (!fs.existsSync(path.join(APP, AD + 'registry.js'))) {
+  console.log('note  the Intersections add-on is not in this checkout: skipped');
+  process.exit(0);
+}
 const R = await imp(AD + 'registry.js'), C = await imp(AD + 'control.js'), PK = await imp(AD + 'packs.js'), G = await imp(AD + 'parts/path.js'), { flatten: flattenFeature } = await imp('featureline.js');
 const LANG = read(AD + 'lang/en.json'), t = (k, v = {}) => { if (!(k in LANG)) throw new Error('no string ' + k); return LANG[k].replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? '')); };
 const pack = PK.cleanPack(read(AD + 'packs/generic.json')).pack;

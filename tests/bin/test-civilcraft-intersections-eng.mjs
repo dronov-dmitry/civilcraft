@@ -21,6 +21,10 @@ const { Project } = await imp('project.js');
 const { cleanCurveReturn } = await imp('curve-return.js');
 const IC = await imp('intersection-corridor.js');
 const { makeCivilApi } = await imp('addons/civilcraft-api.js');
+if (!fs.existsSync(path.join(APP, 'addons/intersections/registry.js'))) {
+  console.log('note  the Intersections add-on is not in this checkout: skipped');
+  process.exit(0);
+}
 const { TYPES, typeOf, newDefinition, turnsOf } = await imp('addons/intersections/registry.js');
 const { cleanPack, startSet } = await imp('addons/intersections/packs.js');
 const EN = await imp('addons/intersections/engine.js');
