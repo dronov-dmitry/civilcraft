@@ -293,7 +293,7 @@ section('A path that meets a road');
 
   // IN 3D
   const sc = S3.buildSite3D(S3.siteInput(p), { exag: 1 });
-  const hard = sc.meshes.find((m) => m.key === 'hardscape'), rd = sc.meshes.find((m) => m.key === 'road');
+  const hard = sc.meshes.find((m) => m.key === 'hardscape'), rd = sc.meshes.find((m) => m.key === 'cbodies');
   ok(hard && rd, 'the 3D scene has the roads and the paths');
   const ox = sc.origin.x, oy = sc.origin.y;
   const xs = (m) => { const o = []; for (let i = 0; i < m.positions.length; i += 3) o.push([m.positions[i] + ox, m.positions[i + 1] + oy]); return o; };
@@ -317,7 +317,9 @@ section('A path that meets a road');
   // the side road is not drawn where it lies on the main road: the triangle over (100, 2) is the main road's (found once), and
   // the side road's own strip reaches the main road's edge and stops (a triangle at (100, 5), none of its own past y = 4.5)
   const owners = (x, y) => { const P = rd.positions, I = rd.indices, o = new Set(); for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], ax = P[3 * a] + ox, ay = P[3 * a + 1] + oy, bx = P[3 * b] + ox, by = P[3 * b + 1] + oy, cx = P[3 * c] + ox, cy = P[3 * c + 1] + oy, d = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (Math.abs(d) < 1e-9) continue; const u = ((x - ax) * (cy - ay) - (y - ay) * (cx - ax)) / d, v = ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / d; if (u >= 1e-6 && v >= 1e-6 && u + v <= 1 - 1e-6) o.add(rd.owners?.[rd.triOwner?.[t / 3]]?.id); } return [...o]; };
-  ok(owners(100.5, 2).join() === 'a1' && owners(100.5, 6).join() === 'a2', 'where the side road lies on the main road only the main road is drawn; before it, the side road', [owners(100.5, 2), owners(100.5, 6)]);
+  // cbodies (0.14+) draws closed corridor bodies including side slopes, so a1's slope can also cover (100.5, 6)
+  // under the side road; over the main road itself (100.5, 2) only a1 may be drawn.
+  ok(owners(100.5, 2).join() === 'a1' && owners(100.5, 6).includes('a2'), 'where the side road lies on the main road only the main road is drawn; before it, the side road', [owners(100.5, 2), owners(100.5, 6)]);
 }
 
 section('With no existing ground (the stand-in view)');
@@ -327,7 +329,7 @@ section('With no existing ground (the stand-in view)');
   ok(st.length === 2 && !a1.problems.length && !a2.problems.length && a1.warnings.length === 1, 'both roads still build on the stand-in ground, with their warning', st.map((x) => [x.id, x.problems]));
   ok(near(a2.sections.find((s) => Math.abs(s.sta - 80) < 1e-4).L[0].z, 12) && a1.sections.some((s) => s.open?.L), 'the junction is made there too (the side road ends on the main crown, the main road opens)');
   const sc = S3.buildSite3D(S3.siteInput(p), { exag: 1 });
-  ok(sc.meshes.some((m) => m.key === 'road'), 'and the 3D scene builds');
+  ok(sc.meshes.some((m) => m.key === 'cbodies'), 'and the 3D scene builds');
 }
 
 section('In feet, and with the urban preset');
